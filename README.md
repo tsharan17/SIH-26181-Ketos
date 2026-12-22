@@ -1,207 +1,159 @@
-# PRAANA — AI Health Monitoring System
+<div align="center">
 
-> **"Not just a wearable. A physiological co-pilot."**
-> 
-> Built for **Smart India Hackathon (SIH)** by **Team Ketos**
+<img src="docs/images/banner.svg" alt="PRAANA" width="100%">
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.3.4-black?logo=next.js)](https://nextjs.org)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)](https://www.typescriptlang.org)
-[![Firebase](https://img.shields.io/badge/Firebase-12-FFCA28?logo=firebase)](https://firebase.google.com)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
+# PRAANA
 
----
+## ***"Not just a wearable. A physiological co-pilot."***
 
-## What is PRAANA?
+**A real-time health dashboard that reads your body and your surroundings together.**<br>
+Heart rate, oxygen, temperature and movement, set against personal baselines and live weather, in English and Telugu.
 
-**PRAANA** (*Prana* — Sanskrit for life force) is a real-time, AI-powered personal health monitoring system that goes far beyond a standard fitness tracker. It is a **Multi-Layered Contextual Inference Engine** that cross-references physiological sensor data with personal health baselines and live environmental intelligence to produce:
+[![Live](https://img.shields.io/badge/live-open%20the%20app-2ea44f?style=for-the-badge)](https://praana-sih.web.app)
 
-- 📊 A **Health Reserve Score** (0–10,000) updated at 60fps
-- 🚦 A **4-tier Risk Level** (SAFE → CAUTION → HIGH RISK → EMERGENCY)
-- 🤖 **AI-generated Recommendations** in English and Telugu (తెలుగు)
-- ⏱️ A **Predictive Horizon** — how long until a critical threshold is reached
-- 🆘 An **Emergency Capsule** with LoRa mesh network broadcast on fall detection
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Next.js: 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React: 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript: 5](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)
+![Firebase: 12](https://img.shields.io/badge/Firebase-12-ffca28?logo=firebase&logoColor=white)
+![Tailwind CSS: 4](https://img.shields.io/badge/Tailwind%20CSS-4-06b6d4?logo=tailwindcss&logoColor=white)
 
----
+**[Try it](#try-it)** · **[How it works](#how-it-works)** · **[Run it yourself](#run-it-yourself)**
 
-## Key Features
+<table>
+  <tr>
+    <td align="center" width="25%"><h3>💓 Watch</h3><sub>Vitals, movement and air around you</sub></td>
+    <td align="center" width="25%"><h3>🧭 Understand</h3><sub>A Health Reserve score and four risk levels</sub></td>
+    <td align="center" width="25%"><h3>⏱️ Look ahead</h3><sub>How long until it becomes a problem</sub></td>
+    <td align="center" width="25%"><h3>🆘 Act</h3><sub>Clear advice, and an emergency capsule after a fall</sub></td>
+  </tr>
+</table>
 
-| Feature | Description |
-|---|---|
-| 🧠 **Contextual AI Engine** | 5-phase inference pipeline: Baseline → Vitals → Environment → Kinematics → Synthesis |
-| 📡 **Dual Hardware Connection** | ESP32 via Wi-Fi HTTP or Web Bluetooth (BLE) |
-| 🌡️ **Environmental Intelligence** | Correlates local wearable sensors with Open-Meteo & Windy/ECMWF APIs |
-| 💥 **Fall Detection** | Kinematic override using MPU6500 — bypasses all other checks instantly |
-| 🗺️ **Live Disaster Map** | Windy map that dynamically switches layers (temp/rain/PM2.5/wind) based on hazard type |
-| 🌐 **Bilingual** | Full English + Telugu translation for all UI and AI recommendation strings |
-| 🔐 **Google Auth + Firebase** | Secure profile sync, emergency alert logging to Firestore |
-| 📴 **Offline + LoRa Mesh** | Ultra Saver Mode with Health Capsule for disaster connectivity |
-| 🔁 **21 Simulation Scenarios** | Test every health + environmental + emergency scenario without hardware |
-| 👩 **Women's Health** | Menstrual cycle tracking, phase detection, and adjusted AI sensitivity |
-| 🎮 **Gamified Wellness** | Points system for healthy behaviors |
+> **The idea:** a heart rate of 140 means something different when you are running, sitting still or standing in a heat wave.
+> PRAANA looks at the context before it speaks.
+
+*Smart India Hackathon · Team Ketos*
+
+</div>
 
 ---
 
-## System Architecture
+## Contents
 
+[The problem](#the-problem) · [Try it](#try-it) · [How it works](#how-it-works) · [Features](#features) · [Hardware](#hardware) · [Run it yourself](#run-it-yourself) · [Data in Firestore](#data-in-firestore) · [Repository map](#repository-map) · [What is and is not built](#what-is-and-is-not-built) · [Team](#team) · [Contributing](#contributing) · [Tech stack](#tech-stack) · [Licence](#licence)
+
+> [!CAUTION]
+> A hackathon prototype for demonstration. **Not a medical device.** Do not use it to make health decisions or to call for help.
+
+## The problem
+
+> [!IMPORTANT]
+> Fitness trackers show numbers. During heat waves, floods and pollution, people need to know **what those numbers mean here and now**,
+> in their own language, even when the network is down.
+
+## Try it
+
+Open **[praana-sih.web.app](https://praana-sih.web.app)** and sign in with Google. No hardware is needed.
+
+1. Complete the 5-step calibration: about you, health, lifestyle, environment and emergency contact.
+2. The dashboard opens in **Simulation Mode**.
+3. Choose scenarios from the bar at the bottom. Start with *Heat exposure*, then *Fall*.
+4. Switch the language to **తెలుగు**.
+
+## How it works
+
+```mermaid
+flowchart LR
+    SIM([21 simulated<br/>scenarios]) --> ST[App state<br/>Zustand]
+    ESP([ESP32<br/>over Wi-Fi]) --> ST
+    ST --> EN[Inference engine<br/>in the browser]
+    EN --> R([Health Reserve ·<br/>risk · advice · forecast])
+    WX([Open-Meteo<br/>weather and air]) --> W([Wearable page])
+    MAP([Windy map]) --> D([Disaster page])
+    ESP --> FB[(Firestore)]
 ```
-┌──────────────────────────────────────────────────────────────┐
-│  HARDWARE: ESP32-S3 + MAX30102, DHT11, BME688, MPU6500       │
-└──────────────────────┬───────────────────────────────────────┘
-                       │  BLE / Wi-Fi HTTP
-                       ▼
-┌──────────────────────────────────────────────────────────────┐
-│  EDGE: Next.js App (Client-Side AI Engine @ 60fps)           │
-│  Zustand Store ← engine.ts (5-Phase AI Pipeline)            │
-└──────────────────────┬───────────────────────────────────────┘
-              ┌────────┴────────┐
-              ▼                 ▼
-     Firebase Cloud      External APIs
-  (Auth, Firestore)   (Open-Meteo, Windy)
-```
 
----
+The engine is **rule-based, not a trained model**. It runs in the browser on every animation frame, in Simulation Mode:
 
-## The AI Model — PRAANA Inference Engine
-
-The PRAANA AI is a **5-phase deterministic contextual inference engine** (not a trained ML model — but architected to be swapped with one):
-
-### Phase 1: Baseline Initialization
-Calibration data personalizes the AI. Age → `HR_max = 220 - Age`. Pre-existing conditions (e.g., Asthma) shift SpO2 thresholds. Activity level adjusts sensitivity bands.
-
-### Phase 2: Physiological Scoring
-Computes three penalty scores every frame:
-- **SpO2 Penalty**: Exponential curve below 90% (severe hypoxia)
-- **HR Deviation**: High HR + zero motion = cardiac/stress event
-- **Environmental Penalty**: DHT11/BME688 readings scored against baseline
-
-### Phase 3: Environmental Cross-Correlation
-Compares **local wearable sensor** temperature against **regional API** temperature:
-$$\Delta Temp = Temp_{local} - Temp_{regional}$$
-If ΔTemp > 15°C → Micro-hazard detected (hot car, fire, industrial zone).
-
-### Phase 4: Kinematic Override (Emergency Layer)
-Fall Detection via Sum Vector of Acceleration:
-$$A_v = \sqrt{x^2 + y^2 + z^2}$$
-**Freefall** → **Impact** → **Motionless** sequence = EMERGENCY override (bypasses all other phases).
-
-### Phase 5: Final Synthesis
-$$Reserve = 100 - (P_{SpO2} + P_{HR} + P_{Env}) \times M_{Baseline}$$
-
-| Health Reserve | Risk Level |
+| Step | What it does |
 |---|---|
-| 8,000–10,000 | ✅ SAFE |
-| 5,000–7,999 | ⚠️ CAUTION |
-| 2,000–4,999 | 🔴 HIGH RISK |
-| 0–1,999 or Fall | 🆘 EMERGENCY |
+| **1 · Sensors** | Moves readings smoothly toward the scenario's targets |
+| **2 · Risk by type** | Scores heat, breathing and heart risk from 0 to 100 |
+| **3 · Context** | A fall comes first, then the situation: heat, dehydration, breathing strain, heart event and more |
+| **4 · Output** | Health Reserve (0 to 10,000), risk level, advice and time horizon |
+| **5 · Side effects** | Hydration, fatigue, exposure, power-saving and hazard flags |
 
----
+**Risk levels:** ✅ SAFE · ⚠️ CAUTION · 🔴 HIGH RISK · 🆘 EMERGENCY
 
-## Sensors
+<details>
+<summary><b>The model the team is designing toward</b></summary>
 
-| Sensor | Measures | Data |
+The target design scores each reading against a personal baseline. It is described in [AI_MODEL_SPECIFICATIONS.md](AI_MODEL_SPECIFICATIONS.md), and the current engine simplifies it:
+
+- **Baseline:** maximum heart rate from `220 − age`, with thresholds adjusted for conditions such as asthma.
+- **Local against regional temperature:** a gap above 15 °C suggests a dangerous spot, such as a hot car.
+- **Falls:** acceleration `√(x² + y² + z²)`, looking for free fall, impact, then stillness.
+- **Reserve:** `100 − (oxygen + heart rate + environment penalties) × baseline factor`.
+
+</details>
+
+## Features
+
+| Feature | What it does |
+|---|---|
+| 📊 **Dashboard** | Reserve, vitals, ECG trace, risks, advice and emergency capsule |
+| ⌚ **Wearable** | Sensor stream beside live weather and air quality |
+| 🌱 **Recovery** | Suggestions based on your current state |
+| 🗺️ **Disaster** | Windy map that changes layer with the hazard |
+| 🧪 **AI Lab** | A walk through the pipeline (demonstration values) |
+| 📅 **Calendar** | Health calendar, in development |
+| 👩 **Cycle tracking** | Current phase on the dashboard |
+| 🎮 **Wellness points** | Rewards for healthy habits |
+| 🌐 **Two languages** | English and Telugu |
+
+<details>
+<summary><b>The 21 scenarios</b></summary>
+
+The last column is what the current engine shows.
+
+| Mode | Scenario | Risk shown |
 |---|---|---|
-| MAX30102 | Heart Rate + SpO2 (PPG) | `hr` BPM, `spo2` % |
-| MLX90614 / DHT11 | Ambient + Body Temp | `ambientTemp` °C |
-| BME688 | Gas, Humidity, Pressure | `gasResistance`, `humidity` |
-| MPU6050 / 6500 | 6-axis IMU (Fall Detection) | `motion` state |
+| 1 | Normal | SAFE |
+| 2 | Exercise | SAFE |
+| 3 | High heart rate while still, irregular ECG | EMERGENCY |
+| 4 | Heat exposure, up to 41 °C | CAUTION, then HIGH RISK above 38 °C |
+| 5 | Heat with exertion | CAUTION |
+| 6 | Dehydration | CAUTION |
+| 7 | Poor air | CAUTION, with hazard alert |
+| 8 | Low oxygen, down to 88% | CAUTION, then HIGH RISK below 92% |
+| 9 | Fatigue | SAFE, with high fatigue |
+| 10 | Fall | EMERGENCY |
+| 11 | Fall with normal vitals | EMERGENCY |
+| 12 | Local heat trap | CAUTION |
+| 13 | Extreme weather | CAUTION, with hazard alert |
+| 14 | Heat wave | CAUTION, with hazard alert |
+| 15 | Flood | SAFE, with hazard alert and mesh view |
+| 16 | Cyclone | SAFE, with hazard alert and mesh view |
+| 17 | Offline | SAFE, with mesh view |
+| 18 | Old weather data | SAFE, limited connection |
+| 19 | Sensor failure | SAFE, sensor marked disconnected |
+| 20 | Several problems at once | EMERGENCY |
+| 21 | Recovery | SAFE |
 
----
+</details>
 
-## Simulation Scenarios (21 Modes)
+## Hardware
 
-No hardware required! Use the bottom control panel to test:
-
-| Mode | Scenario | Risk |
-|---|---|---|
-| MODE_1 | Normal resting state | SAFE |
-| MODE_2 | Exercise / running | SAFE |
-| MODE_3 | High HR while stationary | HIGH RISK |
-| MODE_4 | Heat exposure (41°C) | HIGH RISK |
-| MODE_5 | Heat + exertion | HIGH RISK |
-| MODE_6 | Dehydration | CAUTION |
-| MODE_7 | Poor air quality / gas | CAUTION |
-| MODE_8 | Low SpO2 (88%) | HIGH RISK |
-| MODE_9 | Fatigue (sustained high HR) | HIGH RISK |
-| MODE_10 | Fall detection | EMERGENCY |
-| MODE_11 | Fall with normal vitals | EMERGENCY |
-| MODE_12 | Microclimate heat trap | CAUTION |
-| MODE_13 | Extreme weather advisory | CAUTION |
-| MODE_14 | Heatwave | CAUTION |
-| MODE_15 | Flood + LoRa mesh | CAUTION + Mesh |
-| MODE_16 | Cyclone + Ultra Saver | CAUTION + Mesh |
-| MODE_17 | Offline (no network) | Local only |
-| MODE_18 | Stale API / cached data | LIMITED |
-| MODE_19 | Sensor failure (MAX30102) | Degraded |
-| MODE_20 | Cascading multi-crisis | EMERGENCY |
-| MODE_21 | Recovery / all improving | SAFE ↑ |
-
----
-
-## Tech Stack
-
-| Category | Technology |
+| Sensor | Measures |
 |---|---|
-| Framework | Next.js 16 (App Router) |
-| UI | React 19 + Tailwind CSS v4 |
-| State | Zustand v5 (with localStorage persistence) |
-| Auth + DB | Firebase v12 (Google Auth + Firestore) |
-| Charts | Recharts v3 |
-| Icons | Lucide React |
-| Language | TypeScript v5 |
-| Backend (optional) | Python FastAPI |
-| Hardware | ESP32-S3 microcontroller |
-| APIs | Open-Meteo (weather), Windy/ECMWF (maps) |
+| MAX30102 | Heart rate and blood oxygen |
+| MLX90614 or DHT11 | Temperature |
+| BME688 | Gas, humidity and pressure |
+| MPU6050 or MPU6500 | Movement and falls |
+| AD8232 | ECG (simulated in the app) |
 
----
+The controller is an ESP32-S3. **Its firmware is not in this repository.** Your board needs to serve this at `http://<ip>/health`, with CORS enabled:
 
-## Getting Started
-
-### Prerequisites
-- Node.js 18+
-- npm / yarn / pnpm / bun
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/your-org/Ketos_SIH_aihealth.git
-
-# Navigate to the frontend
-cd "My Health"
-
-# Install dependencies
-npm install
-
-# Start the development server
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### First Launch
-
-1. Sign in with Google
-2. Complete the 5-step AI Calibration (About You → Health → Lifestyle → Environment → Emergency Contact)
-3. The dashboard loads automatically with Simulation Mode active
-4. Use the bottom bar to switch scenarios or press Hardware Mode to connect your ESP32
-
-### Running the Python Backend (optional)
-
-```bash
-cd backend
-pip install -r requirements.txt
-python main.py
-# Runs at http://localhost:8000
-```
-
-### Connecting Real Hardware
-
-1. Flash your ESP32 with firmware that exposes a `/health` JSON endpoint
-2. Switch to **HARDWARE MODE** in the top nav
-3. Enter your ESP32's IP address and click **Wi-Fi Connect** (or use BLE Connect for Bluetooth)
-
-Expected ESP32 JSON response format:
 ```json
 {
   "heartRate": 78.4,
@@ -213,86 +165,105 @@ Expected ESP32 JSON response format:
 }
 ```
 
----
+Switch to **Hardware Mode**, enter the address and press **Wi-Fi Connect**. The app reads it five times a second. Because it is plain HTTP, run the app locally: a browser on the HTTPS site will block it.
 
-## Project Structure
+## Run it yourself
 
-```
-My Health/
-├── src/
-│   ├── app/                    # Next.js App Router pages
-│   │   ├── page.tsx            # Dashboard (main)
-│   │   ├── wearable/page.tsx   # Raw sensor stream
-│   │   ├── recovery/page.tsx   # AI Recovery protocols
-│   │   ├── disaster/page.tsx   # Disaster intelligence + Windy map
-│   │   ├── lab/page.tsx        # AI Model Lab
-│   │   └── ...
-│   ├── components/
-│   │   ├── AppLayout.tsx       # Root layout + nav + engine init
-│   │   ├── CalibrationModal.tsx # 5-step onboarding wizard
-│   │   ├── ESP32Connector.tsx  # Hardware connection panel
-│   │   └── SimulationControlPanel.tsx # Scenario selector
-│   ├── simulation/
-│   │   └── engine.ts           # PRAANA AI Inference Engine (60fps)
-│   ├── store/
-│   │   └── usemyhealthStore.ts # Zustand global state store
-│   ├── lib/
-│   │   ├── firebase.ts         # Firebase initialization
-│   │   └── firebaseSync.ts     # Throttled Firestore sync
-│   └── locales/
-│       └── translations.ts     # EN + Telugu translations
-├── backend/
-│   ├── main.py                 # FastAPI AI backend
-│   └── requirements.txt
-├── AI_MODEL_SPECIFICATIONS.md  # Detailed AI architecture docs
-└── README.md                   # This file
+You need Node.js 20.9+ and your own Firebase project.
+
+```bash
+git clone https://github.com/tsharan17/SIH-26181-Ketos.git
+cd SIH-26181-Ketos
+npm install
 ```
 
----
+> [!WARNING]
+> `src/lib/firebase.ts` is deliberately kept out of the repository. **The app will not build until you create it:**
 
-## Firebase Schema
+```ts
+import { initializeApp, getApps, getApp } from "firebase/app";
+import { getAuth } from "firebase/auth";
+import { getFirestore } from "firebase/firestore";
 
+const app = getApps().length ? getApp() : initializeApp({
+  apiKey: "...", authDomain: "...", projectId: "...",
+  storageBucket: "...", messagingSenderId: "...", appId: "...",
+});
+
+export const auth = getAuth(app);
+export const db = getFirestore(app);
 ```
-/users/{uid}                  ← User profile (from calibration)
-/live_vitals/current          ← Single merged doc for live vitals
-/emergency_alerts/{auto-id}   ← New doc per fall event (CRITICAL)
+
+Turn on Google sign-in and Firestore in the Firebase console, then:
+
+```bash
+npm run dev
 ```
 
----
+Open http://localhost:3000.
 
-## Pages Overview
+<details>
+<summary><b>Optional Python backend</b></summary>
 
-| Page | Path | Purpose |
-|---|---|---|
-| Dashboard | `/` | Primary health overview, recommendations, emergency capsule |
-| Wearable | `/wearable` | Raw sensor data + live weather API |
-| Recovery | `/recovery` | AI recovery protocols based on current state |
-| Disaster | `/disaster` | Hazard intelligence + live Windy telemetry map |
-| AI Lab | `/lab` | Model transparency, inference logs, pipeline status |
-| Calendar | `/calendar` | Health calendar (in development) |
+```bash
+cd backend
+pip install -r requirements.txt torch
+python main.py
+```
 
----
+It runs at http://localhost:8000. It is a **placeholder**: calibration and adaptation return prepared replies, and the prediction endpoint runs an untrained transformer on random input.
+`torch` is needed but missing from `requirements.txt`. On Windows, `start_my_health.bat` starts both parts (install the npm packages, and `torch`, first).
+
+</details>
+
+## Data in Firestore
+
+| Path | What is stored |
+|---|---|
+| `/users/{uid}` | Profile from calibration |
+| `/live_vitals/current` | Latest readings, at most every 2 seconds |
+| `/emergency_alerts/{id}` | One record for each fall reading |
+
+## Repository map
+
+| Path | What is in it |
+|---|---|
+| `src/app/` | Pages |
+| `src/simulation/engine.ts` | The inference engine and scenarios |
+| `src/components/` | Layout, calibration, ESP32 connection and scenario panel |
+| `src/store/usemyhealthStore.ts` | App state |
+| `src/lib/firebaseSync.ts` | Firestore sync |
+| `src/locales/translations.ts` | English and Telugu text |
+| `backend/` | Placeholder Python service |
+| `AI_MODEL_SPECIFICATIONS.md` | Target AI design |
+
+## What is and is not built
+
+| Piece | Status |
+|---|---|
+| Dashboard, scenarios, calibration, two languages | Built, and live |
+| ESP32 over Wi-Fi | Client built. In Hardware Mode the engine does not yet recalculate risk or advice |
+| Bluetooth | Connects to a device but does not read data yet |
+| LoRa mesh and emergency broadcast | **Shown in the interface only.** Nothing is transmitted |
+| Alerts to a health professional | Placeholder that prints to the console |
+| Live vitals | One shared document for all users; needs a per-user path before real use |
+| Trained AI model | Planned |
+| Medical validation | None |
+
+## Team
+
+**Team Ketos**, Smart India Hackathon, problem statement 26181.
+
+> *“Healthcare should not be reactive. It should be predictive, contextual, and always with you.”*
 
 ## Contributing
 
-This is a Smart India Hackathon project. To contribute:
+Fork the repository, create a branch, commit, push and open a pull request.
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+## Tech stack
 
----
+Next.js · React · TypeScript · Tailwind CSS · Zustand · Recharts · Firebase · Open-Meteo · Windy · FastAPI · ESP32-S3
 
-## License
+## Licence
 
-See the [LICENSE](LICENSE) file for details.
-
----
-
-## Team Ketos — SIH
-
-Built with ❤️ for the people of India.
-
-> *"Healthcare should not be reactive. It should be predictive, contextual, and always with you."*
+[MIT](LICENSE).
